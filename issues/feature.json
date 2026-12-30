@@ -1,0 +1,4 @@
+{
+  "title": "Add calculator operation",
+  "body": "Add multiply to calculator.py so multiply(2, 3) returns 6."
+}
