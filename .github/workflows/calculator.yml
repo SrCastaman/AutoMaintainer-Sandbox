@@ -1,0 +1,37 @@
+name: Sandbox arithmetic
+on:
+  push:
+    branches: [automaintainer/phase28-ci]
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    name: Signed subtraction
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check four cases without importing repository code
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import operator
+          from pathlib import Path
+
+          source = Path("calculator.py").read_bytes()
+          operations = {
+              b"def subtract(left: int, right: int) -> int:\n    return left + right\n": operator.add,
+              b"def subtract(left: int, right: int) -> int:\n    return left - right\n": operator.sub,
+          }
+          if source not in operations:
+              raise SystemExit("Unexpected calculator source")
+          failures = 0
+          for a, b, expected in ((5, 2, 3), (5, 0, 5), (2, 5, -3), (0, 0, 0)):
+              actual = operations[source](a, b)
+              print(f"subtract({a}, {b}): {actual}, expected {expected}")
+              failures += actual != expected
+          print(f"{failures} failures in 4 cases")
+          raise SystemExit(bool(failures))
+          PY
